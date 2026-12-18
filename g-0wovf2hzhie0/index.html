@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>小学图形交互演示 · 认识图形 / 周长与面积</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    background:linear-gradient(160deg,#fff7e8 0%,#eaf4ff 55%,#f3eaff 100%);
+    color:#23304a;min-height:100vh;padding:14px 14px 28px;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  header{text-align:center;padding:8px 4px 4px}
+  h1{margin:0;font-size:clamp(30px,6vw,52px);letter-spacing:.02em;line-height:1.15;
+     background:linear-gradient(90deg,#ff7a45,#e84393 55%,#5b6cff);
+     -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin:6px 0 0;font-size:clamp(15px,2.6vw,20px);color:#5a6a8a;font-weight:600}
+  .steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 14px}
+  .step{background:#fff;border:2px solid #ffe0c7;border-radius:999px;padding:10px 18px;
+        font-size:clamp(16px,2.8vw,21px);font-weight:800;box-shadow:0 4px 14px rgba(90,80,180,.10)}
+  .step b{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+          border-radius:50%;background:linear-gradient(135deg,#ff9a5a,#e84393);color:#fff;margin-right:8px;font-size:16px}
+  .arrow{align-self:center;font-size:22px;color:#b7c2dd;font-weight:900}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
+  .tab{border:2px solid #dbe4ff;background:#fff;color:#3c4c73;border-radius:16px;
+       padding:12px 16px;font-size:clamp(16px,2.6vw,20px);font-weight:800;cursor:pointer;min-height:52px}
+  .tab.on{background:linear-gradient(135deg,#5b6cff,#9b5cff);color:#fff;border-color:transparent;
+          box-shadow:0 8px 20px rgba(91,108,255,.35)}
+  .tab:active{transform:scale(.97)}
+  .sound{border:2px dashed #ffc7dd;background:#fff5f9;color:#c2337b}
+  .panel{display:none}
+  .panel.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .stage-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:stretch}
+  @media(max-width:760px){.stage-grid{grid-template-columns:1fr}}
+  .card{background:rgba(255,255,255,.92);border:2px solid #e6ecff;border-radius:24px;
+        padding:16px;box-shadow:0 12px 30px rgba(70,80,160,.12)}
+  .hint{font-size:clamp(16px,2.6vw,20px);font-weight:800;color:#e84393;text-align:center;margin:2px 0 10px}
+  svg.stage{width:100%;height:auto;display:block;border-radius:18px;background:#fdfdff;touch-action:none}
+  .handle{cursor:grab;stroke:#fff;stroke-width:4}
+  .handle:active{cursor:grabbing}
+  .side-label{font-size:19px;font-weight:900;fill:#23304a;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+  .v-label{font-size:17px;font-weight:900;fill:#5a6a8a}
+  .data h2{margin:0 0 10px;font-size:clamp(22px,3.4vw,30px)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+       padding:11px 4px;border-bottom:2px dashed #e6ecff;font-size:clamp(17px,2.6vw,21px)}
+  .row .k{color:#5a6a8a;font-weight:700}
+  .row .v{font-weight:900;font-size:clamp(20px,3.4vw,28px);white-space:nowrap}
+  .v.peri{color:#ff7a45}.v.area{color:#5b6cff}
+  .formula{margin-top:14px;background:#fff7e8;border:2px solid #ffe0c7;border-radius:16px;
+           padding:14px;font-size:clamp(17px,2.8vw,22px);font-weight:800;line-height:1.55;text-align:center}
+  .count{margin-top:10px;background:#eef7ee;border:2px solid #cdeccd;border-radius:16px;
+         padding:12px 14px;font-size:clamp(15px,2.4vw,19px);font-weight:700;line-height:1.55}
+  .reset{margin-top:14px;width:100%;border:0;border-radius:16px;padding:14px;cursor:pointer;
+         background:linear-gradient(135deg,#ffb35a,#ff7a45);color:#fff;
+         font-size:19px;font-weight:900;box-shadow:0 8px 18px rgba(255,122,69,.35)}
+  .reset:active{transform:scale(.98)}
+  /* 分类游戏 & 闯关 */
+  .game-card{max-width:760px;margin:0 auto;text-align:center}
+  .game-card h2{margin:4px 0 6px;font-size:clamp(24px,4vw,34px)}
+  .score{font-size:clamp(17px,2.8vw,21px);font-weight:900;color:#5b6cff;margin:6px 0}
+  .shape-box{display:flex;justify-content:center;padding:14px 0 6px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  @media(max-width:480px){.opts{grid-template-columns:1fr 1fr;gap:10px}}
+  .opt{border:3px solid #dbe4ff;background:#fff;border-radius:18px;padding:18px 10px;cursor:pointer;
+       font-size:clamp(19px,3.4vw,26px);font-weight:900;color:#23304a;min-height:68px}
+  .opt:active{transform:scale(.97)}
+  .opt.right{background:#e7f8e7;border-color:#43b581;color:#177245}
+  .opt.wrong{background:#ffe9e9;border-color:#ff6b6b;color:#c92a2a;animation:shake .35s}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .feedback{min-height:56px;margin-top:16px;font-size:clamp(18px,3vw,24px);font-weight:900;line-height:1.45}
+  .feedback.good{color:#177245}.feedback.bad{color:#c92a2a}
+  .next{display:none;margin:8px auto 0;border:0;border-radius:999px;padding:15px 34px;cursor:pointer;
+        background:linear-gradient(135deg,#5b6cff,#9b5cff);color:#fff;font-size:21px;font-weight:900;
+        box-shadow:0 10px 22px rgba(91,108,255,.35)}
+  .next.show{display:inline-block}
+  .progress{display:flex;gap:8px;justify-content:center;margin:10px 0 2px}
+  .dot{width:34px;height:12px;border-radius:999px;background:#e2e8f7}
+  .dot.done{background:#43b581}.dot.now{background:#ffb35a}
+  .qtext{font-size:clamp(21px,3.8vw,30px);font-weight:900;line-height:1.5;margin:12px 4px 2px}
+  .final{font-size:clamp(24px,4.4vw,36px);font-weight:900;line-height:1.5;padding:18px 6px}
+  footer{text-align:center;color:#8a97b5;font-size:14px;margin-top:22px;line-height:1.6}
+  @media(max-height:560px) and (orientation:landscape){
+    body{padding:8px 12px 14px}
+    h1{font-size:32px}.sub{display:none}
+    .steps{margin:8px 0}.step{padding:6px 14px;font-size:16px}
+    .toolbar{margin-bottom:8px}.tab{min-height:44px;padding:8px 14px}
+    .stage-grid{grid-template-columns:1.7fr 1fr}
+    .row{padding:7px 4px}.formula{margin-top:8px;padding:9px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔷 小学图形交互演示</h1>
+    <p class="sub">认识图形 · 周长与面积直观演示（方格纸上拖一拖，答案自己变出来）</p>
+  </header>
+
+  <div class="steps" aria-label="三步引导">
+    <div class="step"><b>1</b>拖顶点</div><div class="arrow">→</div>
+    <div class="step"><b>2</b>看周长面积变</div><div class="arrow">→</div>
+    <div class="step"><b>3</b>答一答</div>
+  </div>
+
+  <nav class="toolbar" aria-label="选择图形">
+    <button class="tab on" data-tab="rect">▭ 长方形</button>
+    <button class="tab" data-tab="tri">△ 三角形</button>
+    <button class="tab" data-tab="para">▱ 平行四边形</button>
+    <button class="tab" data-tab="classify">🎮 图形分类</button>
+    <button class="tab" data-tab="quiz">🏆 闯关 5 题</button>
+    <button class="tab sound" id="soundBtn">🔊 音效开</button>
+  </nav>
+
+  <!-- 长方形 -->
+  <section class="panel on" id="panel-rect">
+    <div class="stage-grid">
+      <div class="card">
+        <p class="hint">👆 拖动四个角上的圆点，拉长、压扁都可以！</p>
+        <svg class="stage" id="svg-rect" viewBox="0 0 600 420" role="img" aria-label="长方形演示"></svg>
+      </div>
+      <div class="card data">
+        <h2>▭ 长方形</h2>
+        <div class="row"><span class="k">长</span><span class="v" id="rect-len">–</span></div>
+        <div class="row"><span class="k">宽</span><span class="v" id="rect-wid">–</span></div>
+        <div class="row"><span class="k">周长（一圈的长度）</span><span class="v peri" id="rect-peri">–</span></div>
+        <div class="row"><span class="k">面积（占了多少格）</span><span class="v area" id="rect-area">–</span></div>
+        <div class="formula" id="rect-formula"></div>
+        <div class="count" id="rect-count"></div>
+        <button class="reset" data-reset="rect">↺ 恢复原图</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三角形 -->
+  <section class="panel" id="panel-tri">
+    <div class="stage-grid">
+      <div class="card">
+        <p class="hint">👆 拖动三个顶点，看看三条边怎么变！</p>
+        <svg class="stage" id="svg-tri" viewBox="0 0 600 420" role="img" aria-label="三角形演示"></svg>
+      </div>
+      <div class="card data">
+        <h2>△ 三角形</h2>
+        <div class="row"><span class="k">三条边</span><span class="v" id="tri-sides">–</span></div>
+        <div class="row"><span class="k">周长（三边相加）</span><span class="v peri" id="tri-peri">–</span></div>
+        <div class="row"><span class="k">面积（占了多少格）</span><span class="v area" id="tri-area">–</span></div>
+        <div class="formula" id="tri-formula"></div>
+        <div class="count">🧮 数格子小窍门：满格算 1 格，不满格的拼一拼，两个半格拼成 1 格。拖动顶点后，面积数字会跟着变，数一数对不对！</div>
+        <button class="reset" data-reset="tri">↺ 恢复原图</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 平行四边形 -->
+  <section class="panel" id="panel-para">
+    <div class="stage-grid">
+      <div class="card">
+        <p class="hint">👆 拖右下角改底边，拖左上角改倾斜和高！</p>
+        <svg class="stage" id="svg-para" viewBox="0 0 600 420" role="img" aria-label="平行四边形演示"></svg>
+      </div>
+      <div class="card data">
+        <h2>▱ 平行四边形</h2>
+        <div class="row"><span class="k">底</span><span class="v" id="para-base">–</span></div>
+        <div class="row"><span class="k">高（虚线）</span><span class="v" id="para-h">–</span></div>
+        <div class="row"><span class="k">斜边</span><span class="v" id="para-slant">–</span></div>
+        <div class="row"><span class="k">周长（一圈的长度）</span><span class="v peri" id="para-peri">–</span></div>
+        <div class="row"><span class="k">面积（占了多少格）</span><span class="v area" id="para-area">–</span></div>
+        <div class="formula" id="para-formula"></div>
+        <div class="count">⚠️ 易错点：面积用「底 × 高」，高是垂直的虚线，不是斜边！把图形推斜一点，底和高不变，面积也不变——拖拖看。</div>
+        <button class="reset" data-reset="para">↺ 恢复原图</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 图形分类小游戏 -->
+  <section class="panel" id="panel-classify">
+    <div class="card game-card">
+      <h2>🎮 图形分类小游戏</h2>
+      <p class="score" id="cls-score">得分 0 · 已答 0 题</p>
+      <p class="qtext">这个图形叫什么名字？</p>
+      <div class="shape-box">
+        <svg id="cls-svg" viewBox="0 0 300 220" width="300" height="220" style="max-width:88vw;height:auto" role="img" aria-label="待分类图形"></svg>
+      </div>
+      <div class="opts" id="cls-opts"></div>
+      <div class="feedback" id="cls-feedback"></div>
+      <button class="next" id="cls-next">下一题 →</button>
+    </div>
+  </section>
+
+  <!-- 闯关 5 题 -->
+  <section class="panel" id="panel-quiz">
+    <div class="card game-card">
+      <h2>🏆 闯关答一答（共 5 题）</h2>
+      <div class="progress" id="quiz-progress"></div>
+      <p class="score" id="quiz-score">得分 0 / 5</p>
+      <div id="quiz-body">
+        <p class="qtext" id="quiz-q"></p>
+        <div class="opts" id="quiz-opts"></div>
+        <div class="feedback" id="quiz-feedback"></div>
+        <button class="next" id="quiz-next">下一题 →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>方格纸上 1 格边长 = 1 个单位长度 · 1 格面积 = 1 平方单位<br>离线单文件，双击即可打开，适合教室投屏 / 平板 / 手机</footer>
+</div>
+
+<script>
+"use strict";
+/* ============ 工具 ============ */
+var U = 30;               // 1 个单位 = 30px
+var W = 600, H = 420;     // SVG 画布
+function $(id){ return document.getElementById(id); }
+function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+function snap(v){ return Math.round(v / U) * U; }          // 吸附到格点
+function fmt(n){ var r = Math.round(n * 10) / 10; return (r % 1 === 0) ? String(r) : r.toFixed(1); }
+function dist(a,b){ var dx=(a.x-b.x)/U, dy=(a.y-b.y)/U; return Math.sqrt(dx*dx+dy*dy); }
+function shoelace(pts){
+  var s=0;
+  for(var i=0;i<pts.length;i++){ var p=pts[i], q=pts[(i+1)%pts.length]; s += p.x*q.y - q.x*p.y; }
+  return Math.abs(s)/2/(U*U);
+}
+
+/* ============ 音效（WebAudio）+ 震动（能力检测） ============ */
+var soundOn = true, audioCtx = null;
+function beep(freq, dur, type, delay){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      audioCtx = new AC();
+    }
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay||0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+dur+0.05);
+  }catch(e){ /* 无音频设备时静默 */ }
+}
+function sndClick(){ beep(660, .12, "triangle", 0); }
+function sndGood(){ beep(784,.16,"sine",0); beep(988,.18,"sine",.12); beep(1319,.28,"sine",.24); }
+function sndBad(){ beep(220,.25,"sawtooth",0); beep(185,.3,"sawtooth",.14); }
+function buzz(pattern){
+  try{ if(navigator && typeof navigator.vibrate === "function") navigator.vibrate(pattern); }catch(e){}
+}
+$("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "🔊 音效开" : "🔇 音效关";
+  if(soundOn) sndClick();
+});
+
+/* ============ SVG 基础构建 ============ */
+var SVGNS = document.querySelector("svg").namespaceURI; // 取页面已有 SVG 的命名空间，文件内不写任何网址
+function el(name, attrs){
+  var n = document.createElementNS(SVGNS, name);
+  for(var k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+function buildGrid(svg){
+  var defs = el("defs", {});
+  var pat = el("pattern", {id: svg.id+"-grid", width:U, height:U, patternUnits:"userSpaceOnUse"});
+  pat.appendChild(el("path", {d:"M "+U+" 0 L 0 0 0 "+U, fill:"none", stroke:"#d7e3ff", "stroke-width":1.4}));
+  defs.appendChild(pat);
+  svg.appendChild(defs);
+  svg.appendChild(el("rect", {x:0,y:0,width:W,height:H, fill:"url(#"+svg.id+"-grid)"}));
+}
+function makeShape(svg, fill, stroke){
+  var p = el("polygon", {fill:fill, stroke:stroke, "stroke-width":5, "stroke-linejoin":"round"});
+  svg.appendChild(p); return p;
+}
+function makeLabel(svg, cls){
+  var t = el("text", {"class":cls, "text-anchor":"middle"});
+  svg.appendChild(t); return t;
+}
+function makeHandle(svg, color, onDrag){
+  var c = el("circle", {r:17, fill:color, "class":"handle"});
+  svg.appendChild(c);
+  var dragging = false;
+  function toSVG(evt){
+    var r = svg.getBoundingClientRect();
+    return { x:(evt.clientX-r.left)/r.width*W, y:(evt.clientY-r.top)/r.height*H };
+  }
+  c.addEventListener("pointerdown", function(evt){
+    dragging = true;
+    try{ c.setPointerCapture(evt.pointerId); }catch(e){}
+    evt.preventDefault(); sndClick(); buzz(15);
+  });
+  c.addEventListener("pointermove", function(evt){
+    if(!dragging) return;
+    var p = toSVG(evt);
+    onDrag(clamp(snap(p.x), U, W-U), clamp(snap(p.y), U, H-U));
+  });
+  function end(){ dragging = false; }
+  c.addEventListener("pointerup", end);
+  c.addEventListener("pointercancel", end);
+  return c;
+}
+function ptsStr(pts){ return pts.map(function(p){ return p.x+","+p.y; }).join(" "); }
+function mid(a,b){ return {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
+
+/* ============ 长方形 ============ */
+var rectState, rectEls = {};
+function initRect(){
+  var svg = $("svg-rect");
+  buildGrid(svg);
+  rectEls.poly = makeShape(svg, "rgba(255,154,90,.38)", "#ff7a45");
+  rectEls.labTop = makeLabel(svg, "side-label");
+  rectEls.labSide = makeLabel(svg, "side-label");
+  rectEls.handles = [0,1,2,3].map(function(i){
+    return makeHandle(svg, "#ff7a45", function(x,y){
+      var s = rectState;
+      if(i===0){ s.x1=x; s.y1=y; } else if(i===1){ s.x2=x; s.y1=y; }
+      else if(i===2){ s.x2=x; s.y2=y; } else { s.x1=x; s.y2=y; }
+      if(Math.abs(s.x2-s.x1) < U) s.x2 = s.x1 + (s.x2>=s.x1 ? U : -U);
+      if(Math.abs(s.y2-s.y1) < U) s.y2 = s.y1 + (s.y2>=s.y1 ? U : -U);
+      drawRect();
+    });
+  });
+  resetRect();
+}
+function resetRect(){ rectState = {x1:150,y1:90,x2:450,y2:300}; drawRect(); }
+function drawRect(){
+  var s = rectState;
+  var x=Math.min(s.x1,s.x2), y=Math.min(s.y1,s.y2);
+  var w=Math.abs(s.x2-s.x1), h=Math.abs(s.y2-s.y1);
+  var pts=[{x:x,y:y},{x:x+w,y:y},{x:x+w,y:y+h},{x:x,y:y+h}];
+  rectEls.poly.setAttribute("points", ptsStr(pts));
+  rectEls.handles.forEach(function(c,i){ c.setAttribute("cx",pts[i].x); c.setAttribute("cy",pts[i].y); });
+  rectEls.labTop.setAttribute("x", x+w/2); rectEls.labTop.setAttribute("y", y-14);
+  rectEls.labTop.textContent = fmt(w/U);
+  rectEls.labSide.setAttribute("x", x+w+26); rectEls.labSide.setAttribute("y", y+h/2+7);
+  rectEls.labSide.textContent = fmt(h/U);
+  var L=w/U, Wd=h/U, peri=2*(L+Wd), area=L*Wd;
+  var isSquare = (L===Wd);
+  $("rect-len").textContent = fmt(L)+" 格";
+  $("rect-wid").textContent = fmt(Wd)+" 格";
+  $("rect-peri").textContent = fmt(peri)+" 格";
+  $("rect-area").textContent = fmt(area)+" 平方格";
+  $("rect-formula").innerHTML = (isSquare ? "🎉 这是正方形！<br>" : "") +
+    "周长 = (长 + 宽) × 2 = ("+fmt(L)+" + "+fmt(Wd)+") × 2 = <b>"+fmt(peri)+"</b><br>" +
+    "面积 = 长 × 宽 = "+fmt(L)+" × "+fmt(Wd)+" = <b>"+fmt(area)+"</b>";
+  $("rect-count").textContent = "🧮 数格子：一排有 "+fmt(L)+" 格，一共有 "+fmt(Wd)+" 排，"+fmt(L)+" × "+fmt(Wd)+" = "+fmt(area)+" 格。沿着边走一圈，就是周长 "+fmt(peri)+" 格。";
+}
+
+/* ============ 三角形 ============ */
+var triState, triEls = {};
+function initTri(){
+  var svg = $("svg-tri");
+  buildGrid(svg);
+  triEls.poly = makeShape(svg, "rgba(91,108,255,.32)", "#5b6cff");
+  triEls.labels = [0,1,2].map(function(){ return makeLabel(svg, "side-label"); });
+  triEls.handles = [0,1,2].map(function(i){
+    return makeHandle(svg, "#5b6cff", function(x,y){
+      triState[i] = {x:x, y:y}; drawTri();
+    });
+  });
+  resetTri();
+}
+function resetTri(){ triState = [{x:300,y:60},{x:120,y:330},{x:480,y:330}]; drawTri(); }
+function drawTri(){
+  var pts = triState;
+  triEls.poly.setAttribute("points", ptsStr(pts));
+  triEls.handles.forEach(function(c,i){ c.setAttribute("cx",pts[i].x); c.setAttribute("cy",pts[i].y); });
+  var sides = [dist(pts[1],pts[2]), dist(pts[2],pts[0]), dist(pts[0],pts[1])];
+  var pairs = [[1,2],[2,0],[0,1]];
+  pairs.forEach(function(pr,i){
+    var m = mid(pts[pr[0]], pts[pr[1]]);
+    triEls.labels[i].setAttribute("x", m.x);
+    triEls.labels[i].setAttribute("y", m.y - 10);
+    triEls.labels[i].textContent = fmt(sides[i]);
+  });
+  var peri = sides[0]+sides[1]+sides[2];
+  var area = shoelace(pts);
+  $("tri-sides").textContent = sides.map(fmt).join("、")+" 格";
+  $("tri-peri").textContent = fmt(peri)+" 格";
+  $("tri-area").textContent = fmt(area)+" 平方格";
+  $("tri-formula").innerHTML =
+    "周长 = 三条边相加<br>= "+sides.map(fmt).join(" + ")+" = <b>"+fmt(peri)+"</b><br>" +
+    "面积 ≈ <b>"+fmt(area)+"</b> 平方格（数格子验证一下）";
+}
+
+/* ============ 平行四边形 ============ */
+var paraState, paraEls = {};
+function initPara(){
+  var svg = $("svg-para");
+  buildGrid(svg);
+  paraEls.poly = makeShape(svg, "rgba(232,67,147,.30)", "#e84393");
+  paraEls.heightLine = el("line", {stroke:"#23304a", "stroke-width":3, "stroke-dasharray":"9 7"});
+  svg.appendChild(paraEls.heightLine);
+  paraEls.rightAngle = el("path", {fill:"none", stroke:"#23304a", "stroke-width":3});
+  svg.appendChild(paraEls.rightAngle);
+  paraEls.labBase = makeLabel(svg, "side-label");
+  paraEls.labH = makeLabel(svg, "side-label");
+  paraEls.labSlant = makeLabel(svg, "side-label");
+  // 句柄：0=左下(整体平移) 1=右下(改底) 2=右上(跟随) 3=左上(改倾斜/高)
+  paraEls.handles = [0,1,2,3].map(function(i){
+    return makeHandle(svg, "#e84393", function(x,y){
+      var s = paraState;
+      if(i===0){
+        var dx=x-s.ax, dy=y-s.ay;
+        s.ax=clamp(s.ax+dx, U-Math.min(s.off,0), W-U-s.base-Math.max(s.off,0));
+        s.ay=clamp(s.ay+dy, U+s.h, H-U);
+      }else if(i===1){
+        s.base = clamp(x - s.ax, 2*U, W-U-s.ax-Math.max(s.off,0));
+        s.base = Math.round(s.base/U)*U;
+      }else if(i===3){
+        s.off = clamp(x - s.ax, Math.max(-4*U, U-s.ax), Math.min(5*U, W-U-s.ax-s.base));
+        s.h = clamp(s.ay - y, U, s.ay-U);
+      }else{
+        s.base = clamp(x - s.off - s.ax, 2*U, W-U-s.ax-Math.max(s.off,0));
+        s.base = Math.round(s.base/U)*U;
+        s.h = clamp(s.ay - y, U, s.ay-U);
+      }
+      drawPara();
+    });
+  });
+  resetPara();
+}
+function resetPara(){ paraState = {ax:120, ay:330, base:300, off:90, h:210}; drawPara(); }
+function drawPara(){
+  var s = paraState;
+  var A={x:s.ax,y:s.ay}, B={x:s.ax+s.base,y:s.ay};
+  var D={x:s.ax+s.off,y:s.ay-s.h}, C={x:s.ax+s.base+s.off,y:s.ay-s.h};
+  var pts=[A,B,C,D];
+  paraEls.poly.setAttribute("points", ptsStr(pts));
+  paraEls.handles.forEach(function(c,i){ c.setAttribute("cx",pts[i].x); c.setAttribute("cy",pts[i].y); });
+  // 高：从 D 向底边作垂线，垂足钳制在底边范围内显示
+  var footX = clamp(D.x, Math.min(A.x,B.x), Math.max(A.x,B.x));
+  paraEls.heightLine.setAttribute("x1", footX); paraEls.heightLine.setAttribute("y1", D.y);
+  paraEls.heightLine.setAttribute("x2", footX); paraEls.heightLine.setAttribute("y2", A.y);
+  var ra=18;
+  paraEls.rightAngle.setAttribute("d",
+    "M "+(footX+ra)+" "+A.y+" L "+(footX+ra)+" "+(A.y-ra)+" L "+footX+" "+(A.y-ra));
+  paraEls.labBase.setAttribute("x",(A.x+B.x)/2); paraEls.labBase.setAttribute("y",A.y+30);
+  paraEls.labBase.textContent = "底 "+fmt(s.base/U);
+  paraEls.labH.setAttribute("x",footX+34); paraEls.labH.setAttribute("y",(D.y+A.y)/2+7);
+  paraEls.labH.textContent = "高 "+fmt(s.h/U);
+  var mAD = mid(A,D);
+  paraEls.labSlant.setAttribute("x",mAD.x-30); paraEls.labSlant.setAttribute("y",mAD.y+7);
+  var slant = dist(A,D);
+  paraEls.labSlant.textContent = fmt(slant);
+  var base=s.base/U, h=s.h/U, peri=2*(base+slant), area=base*h;
+  $("para-base").textContent = fmt(base)+" 格";
+  $("para-h").textContent = fmt(h)+" 格";
+  $("para-slant").textContent = fmt(slant)+" 格";
+  $("para-peri").textContent = fmt(peri)+" 格";
+  $("para-area").textContent = fmt(area)+" 平方格";
+  $("para-formula").innerHTML =
+    "周长 = (底 + 斜边) × 2 = ("+fmt(base)+" + "+fmt(slant)+") × 2 = <b>"+fmt(peri)+"</b><br>" +
+    "面积 = 底 × 高 = "+fmt(base)+" × "+fmt(h)+" = <b>"+fmt(area)+"</b>";
+}
+
+/* ============ 页签切换 ============ */
+var tabs = document.querySelectorAll(".tab[data-tab]");
+tabs.forEach(function(btn){
+  btn.addEventListener("click", function(){
+    tabs.forEach(function(b){ b.classList.remove("on"); });
+    btn.classList.add("on");
+    document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("on"); });
+    $("panel-"+btn.getAttribute("data-tab")).classList.add("on");
+    sndClick();
+  });
+});
+document.querySelectorAll("[data-reset]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var k = btn.getAttribute("data-reset");
+    if(k==="rect") resetRect(); else if(k==="tri") resetTri(); else resetPara();
+    sndClick(); buzz(20);
+  });
+});
+
+/* ============ 图形分类小游戏 ============ */
+var SHAPES = [
+  {name:"三角形",     draw:'<polygon points="150,25 45,190 255,190" fill="rgba(91,108,255,.35)" stroke="#5b6cff" stroke-width="6" stroke-linejoin="round"/>', tip:"有 3 条边、3 个角"},
+  {name:"长方形",     draw:'<rect x="45" y="55" width="210" height="115" fill="rgba(255,154,90,.40)" stroke="#ff7a45" stroke-width="6"/>', tip:"对边相等，四个角都是直角"},
+  {name:"正方形",     draw:'<rect x="80" y="35" width="140" height="140" fill="rgba(67,181,129,.35)" stroke="#43b581" stroke-width="6"/>', tip:"四条边都相等，四个角都是直角"},
+  {name:"圆形",       draw:'<circle cx="150" cy="110" r="82" fill="rgba(232,67,147,.30)" stroke="#e84393" stroke-width="6"/>', tip:"由一条弯弯的曲线围成，没有角"},
+  {name:"平行四边形", draw:'<polygon points="85,45 255,45 215,175 45,175" fill="rgba(155,92,255,.32)" stroke="#9b5cff" stroke-width="6" stroke-linejoin="round"/>', tip:"对边平行又相等，容易被推斜"},
+  {name:"梯形",       draw:'<polygon points="95,45 205,45 260,175 40,175" fill="rgba(0,170,200,.30)" stroke="#00aac8" stroke-width="6" stroke-linejoin="round"/>', tip:"只有一组对边平行，像个梯子"}
+];
+var clsScore=0, clsDone=0, clsCurrent=null, clsLocked=false, clsLast=-1;
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function nextClassify(){
+  clsLocked=false;
+  var idx;
+  do{ idx=Math.floor(Math.random()*SHAPES.length); }while(idx===clsLast);
+  clsLast=idx; clsCurrent=SHAPES[idx];
+  $("cls-svg").innerHTML = clsCurrent.draw;
+  $("cls-feedback").textContent=""; $("cls-feedback").className="feedback";
+  $("cls-next").className="next";
+  var others = shuffle(SHAPES.filter(function(s){ return s.name!==clsCurrent.name; })).slice(0,3);
+  var options = shuffle(others.concat([clsCurrent]));
+  var box=$("cls-opts"); box.innerHTML="";
+  options.forEach(function(s){
+    var b=document.createElement("button");
+    b.className="opt"; b.textContent=s.name;
+    b.addEventListener("click", function(){
+      if(clsLocked) return; clsLocked=true; clsDone++;
+      if(s.name===clsCurrent.name){
+        clsScore++; b.classList.add("right");
+        $("cls-feedback").textContent="🎉 答对啦！这是"+clsCurrent.name+"——"+clsCurrent.tip+"。";
+        $("cls-feedback").className="feedback good"; sndGood(); buzz([30,40,30]);
+      }else{
+        b.classList.add("wrong");
+        box.querySelectorAll(".opt").forEach(function(o){
+          if(o.textContent===clsCurrent.name) o.classList.add("right");
+        });
+        $("cls-feedback").textContent="再想想～这是"+clsCurrent.name+"："+clsCurrent.tip+"。";
+        $("cls-feedback").className="feedback bad"; sndBad(); buzz(120);
+      }
+      $("cls-score").textContent="得分 "+clsScore+" · 已答 "+clsDone+" 题";
+      $("cls-next").className="next show";
+    });
+    box.appendChild(b);
+  });
+}
+$("cls-next").addEventListener("click", function(){ sndClick(); nextClassify(); });
+
+/* ============ 闯关 5 题（自编题） ============ */
+var QUIZ = [
+  {q:"一块小菜地是长方形，长 6 米、宽 4 米。沿着菜地边走一圈，要走多少米？",
+   opts:["10 米","20 米","24 米","12 米"], ans:1,
+   why:"周长 = (长 + 宽) × 2 = (6 + 4) × 2 = 20 米。"},
+  {q:"还是这块长 6 米、宽 4 米的菜地，它的面积是多少平方米？",
+   opts:["20 平方米","10 平方米","24 平方米","28 平方米"], ans:2,
+   why:"面积 = 长 × 宽 = 6 × 4 = 24 平方米。注意和周长 20 米别搞混！"},
+  {q:"一个三角形风筝，三条边分别是 3 分米、4 分米、5 分米。给它围一圈花边，花边长多少？",
+   opts:["12 分米","60 分米","9 分米","20 分米"], ans:0,
+   why:"三角形周长 = 三条边相加 = 3 + 4 + 5 = 12 分米。"},
+  {q:"平行四边形停车位，底 5 米、高 3 米、斜边 4 米。它的面积是多少？",
+   opts:["20 平方米","12 平方米","15 平方米","18 平方米"], ans:2,
+   why:"面积 = 底 × 高 = 5 × 3 = 15 平方米。斜边 4 米是用来算周长的，别用错！"},
+  {q:"正方形手帕边长 5 厘米。它的面积是多少平方厘米？",
+   opts:["20 平方厘米","10 平方厘米","25 平方厘米","5 平方厘米"], ans:2,
+   why:"正方形面积 = 边长 × 边长 = 5 × 5 = 25 平方厘米。（20 厘米是它的周长。）"}
+];
+var quizIdx=0, quizScore=0, quizLocked=false;
+function renderQuizProgress(){
+  var box=$("quiz-progress"); box.innerHTML="";
+  QUIZ.forEach(function(_,i){
+    var d=document.createElement("div");
+    d.className="dot"+(i<quizIdx?" done":(i===quizIdx?" now":""));
+    box.appendChild(d);
+  });
+}
+function renderQuiz(){
+  quizLocked=false;
+  renderQuizProgress();
+  $("quiz-score").textContent="得分 "+quizScore+" / "+QUIZ.length+" · 第 "+(quizIdx+1)+" 题";
+  var item=QUIZ[quizIdx];
+  $("quiz-q").textContent="第 "+(quizIdx+1)+" 题："+item.q;
+  $("quiz-feedback").textContent=""; $("quiz-feedback").className="feedback";
+  var nxt=$("quiz-next");
+  nxt.className="next";
+  nxt.textContent = (quizIdx===QUIZ.length-1) ? "看成绩 🏆" : "下一题 →";
+  var box=$("quiz-opts"); box.innerHTML="";
+  item.opts.forEach(function(text,i){
+    var b=document.createElement("button");
+    b.className="opt"; b.textContent=text;
+    b.addEventListener("click", function(){
+      if(quizLocked) return; quizLocked=true;
+      if(i===item.ans){
+        quizScore++; b.classList.add("right");
+        $("quiz-feedback").textContent="🎉 答对啦！"+item.why;
+        $("quiz-feedback").className="feedback good"; sndGood(); buzz([30,40,30]);
+      }else{
+        b.classList.add("wrong");
+        box.querySelectorAll(".opt")[item.ans].classList.add("right");
+        $("quiz-feedback").textContent="差一点点～"+item.why;
+        $("quiz-feedback").className="feedback bad"; sndBad(); buzz(120);
+      }
+      $("quiz-score").textContent="得分 "+quizScore+" / "+QUIZ.length+" · 第 "+(quizIdx+1)+" 题";
+      nxt.className="next show";
+    });
+    box.appendChild(b);
+  });
+}
+function finishQuiz(){
+  renderQuizProgress();
+  $("quiz-score").textContent="得分 "+quizScore+" / "+QUIZ.length;
+  var praise = quizScore===5 ? "🌟 满分！图形小达人就是你！"
+             : quizScore>=3 ? "👏 很棒！再拖一拖图形复习一下错题吧。"
+             : "💪 没关系，回到前面拖动顶点再玩一遍，你会发现答案的！";
+  $("quiz-body").innerHTML =
+    '<div class="final">闯关完成！<br>得分 '+quizScore+' / '+QUIZ.length+'<br>'+praise+'</div>' +
+    '<button class="next show" id="quiz-restart">↺ 再闯一次</button>';
+  if(quizScore>=3){ sndGood(); buzz([40,50,40,50,80]); }
+  $("quiz-restart").addEventListener("click", function(){
+    quizIdx=0; quizScore=0;
+    $("quiz-body").innerHTML =
+      '<p class="qtext" id="quiz-q"></p><div class="opts" id="quiz-opts"></div>' +
+      '<div class="feedback" id="quiz-feedback"></div>' +
+      '<button class="next" id="quiz-next">下一题 →</button>';
+    bindQuizNext(); sndClick(); renderQuiz();
+  });
+}
+function bindQuizNext(){
+  $("quiz-next").addEventListener("click", function(){
+    sndClick();
+    if(quizIdx<QUIZ.length-1){ quizIdx++; renderQuiz(); }
+    else { quizIdx=QUIZ.length; finishQuiz(); }
+  });
+}
+
+/* ============ 启动 ============ */
+initRect(); initTri(); initPara();
+nextClassify();
+bindQuizNext(); renderQuiz();
+</script>
+
+<div style="position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;font-family:sans-serif">
+<a href="readme.txt" target="_blank" style="background:#23304a;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:700">使用说明</a>
+<a href="script.txt" target="_blank" style="background:#5b6cff;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:700">讲课逐字稿</a>
+<a href="pack.zip" download style="background:#e84393;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:700">下载课件包</a>
+</div>
+</body>
+</html>
